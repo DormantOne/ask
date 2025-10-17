@@ -1,0 +1,54 @@
+services:
+  # Ingestion Service (External: 5053 → Internal: 5051)
+  ingest:
+    build: .
+    container_name: grand-rounds-ingest
+    ports:
+      - "5053:5051"  # ← CHANGED: Host 5053 maps to container 5051
+    volumes:
+      - ./var:/app/var
+      - ./output_gr:/app/output_gr
+    environment:
+      - APP_STATE_DIR=/app/var
+      - DATA_ROOT=/app/output_gr/_global
+      - LOCAL_LLM_URL=http://host.docker.internal:11434
+      - LOCAL_LLM_MODEL=gpt-oss:20b
+      - LOCAL_EMBED_MODEL=all-MiniLM-L6-v2
+      - LLM_TIMEOUT=180
+    command: python ingest_ap.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5051')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # Inference Service (External: 5054 → Internal: 5052)
+  infer:
+    build: .
+    container_name: grand-rounds-infer
+    ports:
+      - "5054:5052"  # ← CHANGED: Host 5054 maps to container 5052
+    volumes:
+      - ./var:/app/var
+      - ./output_gr:/app/output_gr
+    environment:
+      - APP_STATE_DIR=/app/var
+      - DATA_ROOT=/app/output_gr/_global
+      - LOCAL_LLM_URL=http://host.docker.internal:11434
+      - LOCAL_LLM_MODEL=gpt-oss:20b
+      - LOCAL_EMBED_MODEL=all-MiniLM-L6-v2
+      - LLM_TIMEOUT=180
+    command: python infer.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - ingest
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5052')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped

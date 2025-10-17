@@ -1,0 +1,84 @@
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+.env.local
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Git
+.git/
+.gitignore
+
+# Test and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Data and state (should be in volumes)
+var/
+output_gr/
+*.sqlite
+*.index
+*.ndjson
+
+# Logs
+*.log
+
+# Documentation
+*.md
+!README.docker.md
+
+# Backup files
+*.backup*
+*.bak
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Model cache (will be in volume)
+.cache/
+models/
+
+# Large test files
+test_transcript.txt
+*.tar.gz
+*.zip
+
+# Docker files not needed in image
+docker-compose*.yml.backup
+Dockerfile*.backup
+
+# Development scripts
+start_services.sh
+patch_*.py
+create_*.py
+venvmaker.py
